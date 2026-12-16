@@ -1,0 +1,107 @@
+
+> gamot-gabay-server@1.0.0 test
+> node --test --test-concurrency=1 tests/
+
+▶ Users, dashboard, alerts, reports and settings
+  ▶ User management (admin-controlled registration)
+    ✔ validates registration fields: weak password, mismatch, email, role (18.2165ms)
+    ✔ creates the account, records the creating admin and prevents duplicates (230.1777ms)
+    ✔ edits user info, changes role (with log) and resets password (231.48ms)
+    ✔ protects against self-demotion, self-deactivation and losing the last admin (19.2042ms)
+    ✔ shows an individual user activity history (5.0218ms)
+  ✔ User management (admin-controlled registration) (504.7145ms)
+  ▶ Dashboard
+    ✔ computes every figure from the database (20.9512ms)
+  ✔ Dashboard (21.1009ms)
+  ▶ Alerts & notification centre
+    ✔ raises low-stock and tiered near-expiry alerts, with per-user read status (15.0144ms)
+    ✔ resolves alerts automatically when the condition clears (16.1962ms)
+  ✔ Alerts & notification centre (31.4441ms)
+  ▶ Reports
+    ✔ provides all 12 reports to administrators (58.8001ms)
+    ✔ filters by date range and exports CSV (16.7213ms)
+  ✔ Reports (75.6749ms)
+  ▶ Settings
+    ✔ validates and saves thresholds, and logs the change (23.0913ms)
+  ✔ Settings (23.1954ms)
+✔ Users, dashboard, alerts, reports and settings (3077.0148ms)
+▶ Authentication & session security
+  ✔ logs in with username and with email, sets an httpOnly cookie, never returns the hash (474.9825ms)
+  ✔ stores passwords as bcrypt hashes only (0.902ms)
+  ✔ rejects wrong passwords with a remaining-attempts message and logs the failure (223.0648ms)
+  ✔ locks the account after five consecutive failed attempts, even with the right password (908.6138ms)
+  ✔ lets an administrator unlock a locked account (452.4036ms)
+  ✔ uses a generic message for unknown accounts and records the attempt (4.1828ms)
+  ✔ blocks NoSQL operator injection in the login body (2.313ms)
+  ✔ validates required login fields (1.6823ms)
+  ✔ has no public self-registration endpoint (2.9349ms)
+  ✔ accepts the bearer token for API clients such as Postman / Thunder Client (223.859ms)
+  ✔ rejects tampered tokens (223.1246ms)
+  ✔ ends the session after the inactivity timeout (server-side) (229.035ms)
+  ✔ logout revokes the session so the token cannot be reused (226.5391ms)
+  ✔ forces users with a temporary password to change it before using the system (1113.6826ms)
+  ✔ prevents deactivated accounts from signing in and kills their sessions (457.4425ms)
+✔ Authentication & session security (6219.1641ms)
+▶ Inventory: CRUD, units, batches, FEFO/FIFO, adjustments, POS
+  ▶ Medicine CRUD
+    ✔ creates a medicine with an auto-generated code and conversion table (23.4474ms)
+    ✔ rejects duplicates, invalid data and invalid unit conversions (19.9148ms)
+    ✔ reads, searches, filters and sorts medicines with live stock figures (24.6975ms)
+    ✔ updates a medicine and records previous / new values (13.5866ms)
+    ✔ archives (soft-deletes) instead of deleting, and can restore (32.6499ms)
+  ✔ Medicine CRUD (114.9653ms)
+  ▶ Stock-In with unit conversion
+    ✔ converts 5 boxes x 100 tablets into 500 base units and creates batch, transaction and audit (17.7128ms)
+    ✔ adds a second batch that expires sooner but was received later (14.3881ms)
+    ✔ rejects invalid stock-in input (24.9171ms)
+    ✔ rejects re-using a lot number with a different expiry (4.633ms)
+  ✔ Stock-In with unit conversion (61.9567ms)
+  ▶ FEFO / FIFO rotation and Stock-Out rules
+    ✔ recommends the nearest-expiry batch for FEFO and the earliest-received for FIFO, never an expired one (13.8141ms)
+    ✔ FEFO stock-out takes from the earliest-expiring batch first and spills over to the next (19.6822ms)
+    ✔ FIFO stock-out takes from the earliest-received batch (27.2882ms)
+    ✔ blocks dispensing an expired batch, even when selected manually (4.3585ms)
+    ✔ blocks dispensing more than the available quantity and never goes negative (6.0458ms)
+    ✔ handles concurrent stock-outs without overselling (41.0895ms)
+  ✔ FEFO / FIFO rotation and Stock-Out rules (113.3082ms)
+  ▶ Inventory adjustments & disposal
+    ✔ requires a reason and an explanation for "Other" (5.8239ms)
+    ✔ staff requests stay pending and do not change stock (13.2006ms)
+    ✔ staff cannot approve; an admin approves and the disposal is applied with audit records (24.1647ms)
+    ✔ an admin cannot approve an adjustment they requested themselves (296.3717ms)
+    ✔ expired stock is disposed through an adjustment and the batch is marked disposed (17.2982ms)
+    ✔ cannot remove more than the batch holds (4.0513ms)
+  ✔ Inventory adjustments & disposal (361.1742ms)
+  ▶ Append-only logs
+    ✔ rejects updates and deletes of audit, activity and transaction records at the model layer (1.5616ms)
+  ✔ Append-only logs (1.6366ms)
+  ▶ POS simulation & external integration API
+    ✔ deducts stock per FEFO and is idempotent on requestId (39.3477ms)
+    ✔ rejects POS requests that exceed stock without deducting anything (21.4841ms)
+    ✔ requires a valid integration key for external systems (16.3299ms)
+  ✔ POS simulation & external integration API (77.3451ms)
+  ▶ Suppliers
+    ✔ supports create, read, update, search, archive and transaction history (30.7903ms)
+  ✔ Suppliers (30.9018ms)
+✔ Inventory: CRUD, units, batches, FEFO/FIFO, adjustments, POS (2908.2289ms)
+▶ Role-based access control (enforced on the server)
+  ✔ requires authentication for protected routes (10.1759ms)
+  ✔ all roles can read inventory (15.8228ms)
+  ✔ only admins can create, edit or archive medicines (28.7803ms)
+  ✔ there is no route that permanently deletes medicines (3.0977ms)
+  ✔ viewers cannot perform stock-in, stock-out, adjustments or POS checkout (26.737ms)
+  ✔ only admins manage users, suppliers and settings (17.321ms)
+  ✔ staff cannot give themselves admin rights (2.6892ms)
+  ✔ staff see only their own activity; admins see everyone (9.9859ms)
+  ✔ audit logs are visible to admins and auditors, not to staff (8.7255ms)
+  ✔ logs cannot be modified or deleted through the API (11.1408ms)
+  ✔ restricts oversight reports to admins and auditors (12.9914ms)
+✔ Role-based access control (enforced on the server) (2564.1414ms)
+ℹ tests 63
+ℹ suites 16
+ℹ pass 63
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17416.312

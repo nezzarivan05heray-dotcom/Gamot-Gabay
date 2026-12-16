@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #effcf9;
+  --color-brand-100: #c9f5ec;
+  --color-brand-200: #99eadb;
+  --color-brand-300: #5fd6c4;
+  --color-brand-400: #2fbcab;
+  --color-brand-500: #14a193;
+  --color-brand-600: #0d8178;
+  --color-brand-700: #0f6762;
+  --color-brand-800: #11524f;
+  --color-brand-900: #123f3d;
+  --color-brand-950: #062625;
+  --color-ink: #0f1f1e;
+  --color-canvas: #f4f6f5;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-slate-800; font-feature-settings: 'cv11', 'ss01'; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-brand-200 text-brand-950; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,31,30,0.04)]; }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+      transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .input-error { @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15; }
+  .label { @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase; }
+  .table-head { @apply bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .print-area { box-shadow: none !important; border: none !important; }
+  body { background: #fff; }
+  @page { size: landscape; margin: 12mm; }
+}

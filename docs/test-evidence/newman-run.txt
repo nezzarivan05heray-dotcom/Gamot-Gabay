@@ -1,0 +1,498 @@
+newman
+
+Gamot Gabay - Pharmacy Inventory API
+
+□ 00 Health
+└ Health check
+  GET http://localhost:5000/api/health [200 OK, 1.16kB, 27ms]
+  √  Status is 200
+  √  service name
+
+□ 01 Authentication
+└ Login - admin
+  POST http://localhost:5000/api/auth/login [200 OK, 2.36kB, 289ms]
+  √  Status is 200
+  √  success flag
+  √  JWT returned
+  √  password hash never returned
+
+└ Login - second admin
+  POST http://localhost:5000/api/auth/login [200 OK, 2.39kB, 223ms]
+  √  Status is 200
+  √  success flag
+  √  JWT returned
+  √  password hash never returned
+
+└ Login - staff
+  POST http://localhost:5000/api/auth/login [200 OK, 2.38kB, 249ms]
+  √  Status is 200
+  √  success flag
+  √  JWT returned
+  √  password hash never returned
+
+└ Login - viewer
+  POST http://localhost:5000/api/auth/login [200 OK, 2.37kB, 223ms]
+  √  Status is 200
+  √  success flag
+  √  JWT returned
+  √  password hash never returned
+
+└ Login - wrong password (401)
+  POST http://localhost:5000/api/auth/login [401 Unauthorized, 1.21kB, 267ms]
+  √  Status is 401
+  √  success flag
+  √  remaining attempts reported
+
+└ Login - missing fields (400)
+  POST http://localhost:5000/api/auth/login [400 Bad Request, 1.28kB, 2ms]
+  √  Status is 400
+  √  success flag
+  √  field errors listed
+
+└ Login - NoSQL injection attempt (400)
+  POST http://localhost:5000/api/auth/login [400 Bad Request, 1.28kB, 2ms]
+  √  Status is 400
+  √  success flag
+
+└ Current user (me)
+  GET http://localhost:5000/api/auth/me [200 OK, 1.62kB, 5ms]
+  √  Status is 200
+  √  success flag
+  √  role is admin
+
+└ Keep session alive (ping)
+  POST http://localhost:5000/api/auth/ping [200 OK, 1.14kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Me with a forged token (401)
+  GET http://localhost:5000/api/auth/me [401 Unauthorized, 1.18kB, 2ms]
+  √  Status is 401
+  √  success flag
+
+□ 02 Medicines (CRUD)
+└ Medicine form options (meta)
+  GET http://localhost:5000/api/medicines/meta [200 OK, 1.63kB, 3ms]
+  √  Status is 200
+  √  success flag
+  √  units listed
+
+└ Create medicine
+  POST http://localhost:5000/api/medicines [201 Created, 1.84kB, 28ms]
+  √  Status is 201
+  √  success flag
+  √  code generated
+
+└ Create medicine - invalid data (400)
+  POST http://localhost:5000/api/medicines [400 Bad Request, 1.66kB, 4ms]
+  √  Status is 400
+  √  success flag
+
+└ List medicines (search, filter, sort, paginate)
+  GET http://localhost:5000/api/medicines?search=Postman&sort=name&page=1&limit=10 [200 OK, 6.38kB, 7ms]
+  √  Status is 200
+  √  success flag
+  √  created medicine found
+
+└ List low-stock medicines
+  GET http://localhost:5000/api/medicines?stockStatus=low_stock [200 OK, 3.05kB, 10ms]
+  √  Status is 200
+  √  success flag
+
+└ Get medicine by id
+  GET http://localhost:5000/api/medicines/6b229d8de812a3ede2bc561f [200 OK, 2.08kB, 8ms]
+  √  Status is 200
+  √  success flag
+  √  has batches array
+
+└ Update medicine
+  PUT http://localhost:5000/api/medicines/6b229d8de812a3ede2bc561f [200 OK, 1.84kB, 22ms]
+  √  Status is 200
+  √  success flag
+  √  updated
+
+└ Get medicine - malformed id (404)
+  GET http://localhost:5000/api/medicines/not-an-id [404 Not Found, 1.13kB, 3ms]
+  √  Status is 404
+  √  success flag
+
+□ 03 Suppliers (CRUD)
+└ Create supplier
+  POST http://localhost:5000/api/suppliers [201 Created, 1.58kB, 7ms]
+  √  Status is 201
+  √  success flag
+
+└ List suppliers
+  GET http://localhost:5000/api/suppliers?search=Postman [200 OK, 1.67kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+└ Get supplier
+  GET http://localhost:5000/api/suppliers/6b229d8ee812a3ede2bc5625 [200 OK, 1.66kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Update supplier
+  PUT http://localhost:5000/api/suppliers/6b229d8ee812a3ede2bc5625 [200 OK, 1.58kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+□ 04 Stock-In / Stock-Out
+└ Stock-in (2 boxes = 200 tablets)
+  POST http://localhost:5000/api/stock/in [201 Created, 2.45kB, 26ms]
+  √  Status is 201
+  √  success flag
+  √  converted to 200 base units
+
+└ Stock-in - already expired (400)
+  POST http://localhost:5000/api/stock/in [400 Bad Request, 1.16kB, 4ms]
+  √  Status is 400
+  √  success flag
+
+└ Stock-out FEFO (3 strips = 30 tablets) - staff
+  POST http://localhost:5000/api/stock/out [201 Created, 1.98kB, 21ms]
+  √  Status is 201
+  √  success flag
+  √  30 tablets released
+
+└ Stock-out - more than available (400/409)
+  POST http://localhost:5000/api/stock/out [400 Bad Request, 1.24kB, 5ms]
+  √  rejected
+  √  success false
+
+└ FEFO batch recommendation
+  GET http://localhost:5000/api/medicines/6b229d8de812a3ede2bc561f/recommendation?quantity=10 [200 OK, 2.91kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Transaction history
+  GET http://localhost:5000/api/stock/transactions?medicine=6b229d8de812a3ede2bc561f [200 OK, 2.89kB, 6ms]
+  √  Status is 200
+  √  success flag
+  √  stock-in and stock-out recorded
+
+□ 05 Batches
+└ List batches
+  GET http://localhost:5000/api/batches?medicine=6b229d8de812a3ede2bc561f [200 OK, 2.01kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Get batch
+  GET http://localhost:5000/api/batches/6b229d8ee812a3ede2bc5628 [200 OK, 3.94kB, 6ms]
+  √  Status is 200
+  √  success flag
+  √  170 tablets left
+
+└ Update batch (admin, reason required)
+  PUT http://localhost:5000/api/batches/6b229d8ee812a3ede2bc5628 [200 OK, 1.7kB, 25ms]
+  √  Status is 200
+  √  success flag
+
+└ Update batch - no reason (400)
+  PUT http://localhost:5000/api/batches/6b229d8ee812a3ede2bc5628 [400 Bad Request, 1.23kB, 3ms]
+  √  Status is 400
+  √  success flag
+
+□ 06 Adjustments & Disposal
+└ Staff requests adjustment (pending)
+  POST http://localhost:5000/api/adjustments [201 Created, 1.71kB, 21ms]
+  √  Status is 201
+  √  success flag
+  √  pending
+
+└ Staff cannot approve (403)
+  PATCH http://localhost:5000/api/adjustments/6b229d8fe812a3ede2bc5633/approve [403 Forbidden, 1.17kB, 3ms]
+  √  Status is 403
+  √  success flag
+
+└ Admin approves adjustment
+  PATCH http://localhost:5000/api/adjustments/6b229d8fe812a3ede2bc5633/approve [200 OK, 1.78kB, 24ms]
+  √  Status is 200
+  √  success flag
+  √  approved
+
+└ Staff requests another adjustment
+  POST http://localhost:5000/api/adjustments [201 Created, 1.72kB, 19ms]
+  √  Status is 201
+  √  success flag
+
+└ Admin rejects adjustment
+  PATCH http://localhost:5000/api/adjustments/6b229d90e812a3ede2bc563b/reject [200 OK, 1.77kB, 18ms]
+  √  Status is 200
+  √  success flag
+  √  rejected
+
+└ Adjustment without explanation (400)
+  POST http://localhost:5000/api/adjustments [400 Bad Request, 1.28kB, 3ms]
+  √  Status is 400
+  √  success flag
+
+└ List adjustments
+  GET http://localhost:5000/api/adjustments?status=pending [200 OK, 2.85kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+□ 07 POS checkout (simulated)
+└ POS checkout
+  POST http://localhost:5000/api/pos/checkout [201 Created, 1.82kB, 24ms]
+  √  Status is 201
+  √  success flag
+  √  not a duplicate
+
+└ POS checkout - replay same requestId (idempotent)
+  POST http://localhost:5000/api/pos/checkout [200 OK, 1.87kB, 4ms]
+  √  Status is 200
+  √  flagged duplicate, no second deduction
+
+└ Stock after POS = 155 tablets
+  GET http://localhost:5000/api/batches/6b229d8ee812a3ede2bc5628 [200 OK, 5.2kB, 5ms]
+  √  Status is 200
+  √  success flag
+  √  deducted once only
+
+└ List POS transactions
+  GET http://localhost:5000/api/pos/transactions [200 OK, 9.7kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+□ 08 Integration API (API key)
+└ Deduct without API key (401)
+  POST http://localhost:5000/api/integrations/inventory/deduct [401 Unauthorized, 1.14kB, 2ms]
+  √  Status is 401
+  √  success flag
+
+└ Deduct with API key
+  POST http://localhost:5000/api/integrations/inventory/deduct [201 Created, 1.81kB, 24ms]
+  √  Status is 201
+  √  success flag
+
+□ 09 Users & RBAC
+└ Admin registers a staff account
+  POST http://localhost:5000/api/users [201 Created, 1.69kB, 223ms]
+  √  Status is 201
+  √  success flag
+  √  must change password
+
+└ Register - weak password (400)
+  POST http://localhost:5000/api/users [400 Bad Request, 1.45kB, 3ms]
+  √  Status is 400
+  √  success flag
+
+└ Register - duplicate username (409)
+  POST http://localhost:5000/api/users [409 Conflict, 1.23kB, 4ms]
+  √  Status is 409
+  √  success flag
+
+└ List users
+  GET http://localhost:5000/api/users?role=staff [200 OK, 4.01kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+└ Get user
+  GET http://localhost:5000/api/users/6b229d91e812a3ede2bc5649 [200 OK, 1.8kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Change role to viewer
+  PUT http://localhost:5000/api/users/6b229d91e812a3ede2bc5649 [200 OK, 1.61kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+└ Deactivate user
+  PATCH http://localhost:5000/api/users/6b229d91e812a3ede2bc5649/status [200 OK, 1.62kB, 7ms]
+  √  Status is 200
+  √  success flag
+
+└ Reactivate user
+  PATCH http://localhost:5000/api/users/6b229d91e812a3ede2bc5649/status [200 OK, 1.62kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+└ Reset password
+  POST http://localhost:5000/api/users/6b229d91e812a3ede2bc5649/reset-password [200 OK, 1.16kB, 223ms]
+  √  Status is 200
+  √  success flag
+
+└ Unlock account
+  POST http://localhost:5000/api/users/6b229d91e812a3ede2bc5649/unlock [200 OK, 1.62kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Staff cannot list users (403)
+  GET http://localhost:5000/api/users [403 Forbidden, 1.17kB, 3ms]
+  √  Status is 403
+  √  success flag
+
+└ Staff cannot create medicine (403)
+  POST http://localhost:5000/api/medicines [403 Forbidden, 1.17kB, 3ms]
+  √  Status is 403
+  √  success flag
+
+└ Viewer cannot stock-in (403)
+  POST http://localhost:5000/api/stock/in [403 Forbidden, 1.17kB, 3ms]
+  √  Status is 403
+  √  success flag
+
+└ Staff cannot read audit trail (403)
+  GET http://localhost:5000/api/audit-logs [403 Forbidden, 1.17kB, 2ms]
+  √  Status is 403
+  √  success flag
+
+□ 10 Activity history & audit trail
+└ User activity history (filters)
+  GET http://localhost:5000/api/activity?module=Stock-Out&limit=5 [200 OK, 5.49kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Activity detail
+  GET http://localhost:5000/api/activity/6b229d8fe812a3ede2bc5630 [200 OK, 1.83kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ One user's history
+  GET http://localhost:5000/api/activity/user/6b22963a5fe6de4bf928a8ac [200 OK, 13.36kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Staff sees only own activity
+  GET http://localhost:5000/api/activity [200 OK, 16.36kB, 6ms]
+  √  Status is 200
+  √  success flag
+  √  only own rows
+
+└ Inventory audit trail
+  GET http://localhost:5000/api/audit-logs?medicine=6b229d8de812a3ede2bc561f [200 OK, 7.98kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Audit record detail
+  GET http://localhost:5000/api/audit-logs/6b229d91e812a3ede2bc5647 [200 OK, 1.83kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Audit records cannot be deleted (404)
+  DELETE http://localhost:5000/api/audit-logs/6b229d91e812a3ede2bc5647 [404 Not Found, 1.18kB, 4ms]
+  √  Status is 404
+
+□ 11 Notifications
+└ Recompute alerts now
+  POST http://localhost:5000/api/notifications/refresh [200 OK, 1.17kB, 17ms]
+  √  Status is 200
+  √  success flag
+
+└ List notifications
+  GET http://localhost:5000/api/notifications [200 OK, 10.4kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Unread count
+  GET http://localhost:5000/api/notifications/unread-count [200 OK, 1.12kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Mark one as read
+  PATCH http://localhost:5000/api/notifications/6b229d91e812a3ede2bc5652/read [200 OK, 1.12kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Mark one as unread
+  PATCH http://localhost:5000/api/notifications/6b229d91e812a3ede2bc5652/unread [200 OK, 1.12kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+□ 12 Dashboard, reports & settings
+└ Dashboard summary
+  GET http://localhost:5000/api/dashboard [200 OK, 16.2kB, 13ms]
+  √  Status is 200
+  √  success flag
+  √  8 summary figures
+
+└ Available reports
+  GET http://localhost:5000/api/reports [200 OK, 2.25kB, 4ms]
+  √  Status is 200
+  √  success flag
+  √  12 reports
+
+└ Report - current inventory
+  GET http://localhost:5000/api/reports/inventory [200 OK, 28.43kB, 11ms]
+  √  Status is 200
+  √  success flag
+
+└ Report - near expiry
+  GET http://localhost:5000/api/reports/near-expiry [200 OK, 3.06kB, 6ms]
+  √  Status is 200
+  √  success flag
+
+└ Report - low stock as CSV
+  GET http://localhost:5000/api/reports/low-stock?format=csv [200 OK, 1.48kB, 11ms]
+  √  Status is 200
+  √  CSV content type
+
+└ Get settings
+  GET http://localhost:5000/api/settings [200 OK, 1.48kB, 3ms]
+  √  Status is 200
+  √  success flag
+  √  expiry tiers
+
+└ Update settings (admin)
+  PUT http://localhost:5000/api/settings [200 OK, 1.51kB, 5ms]
+  √  Status is 200
+  √  success flag
+
+└ Staff cannot update settings (403)
+  PUT http://localhost:5000/api/settings [403 Forbidden, 1.17kB, 3ms]
+  √  Status is 403
+  √  success flag
+
+□ 13 Archive & clean-up
+└ Archive medicine (soft delete)
+  PATCH http://localhost:5000/api/medicines/6b229d8de812a3ede2bc561f/archive [200 OK, 1.95kB, 18ms]
+  √  Status is 200
+  √  success flag
+  √  is_archived
+
+└ Archived medicine hidden from active list
+  GET http://localhost:5000/api/medicines?search=Postman Cetirizine 0667509 [200 OK, 1.15kB, 5ms]
+  √  Status is 200
+  √  success flag
+  √  not listed
+
+└ Restore medicine
+  PATCH http://localhost:5000/api/medicines/6b229d8de812a3ede2bc561f/restore [200 OK, 1.86kB, 18ms]
+  √  Status is 200
+  √  success flag
+
+└ Archive supplier
+  PATCH http://localhost:5000/api/suppliers/6b229d8ee812a3ede2bc5625/archive [200 OK, 1.6kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Logout
+  POST http://localhost:5000/api/auth/logout [200 OK, 1.22kB, 4ms]
+  √  Status is 200
+  √  success flag
+
+└ Token rejected after logout (401)
+  GET http://localhost:5000/api/auth/me [401 Unauthorized, 1.16kB, 3ms]
+  √  Status is 401
+  √  success flag
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                86 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                86 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                88 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               203 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 9.6s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 154.77kB (approx)                         │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 27ms [min: 2ms, max: 289ms, s.d.: 64ms] │
+└────────────────────────────────────────────────────────────────┘
